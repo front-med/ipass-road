@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iパス合格ロード</title>
+<meta name="theme-color" content="#0f1720">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="iパス合格">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --bg:#0f1720; --surface:#182430; --surface2:#1f2f3d; --line:#2b3d4d;
+  --text:#e8eef4; --muted:#8ba0b2; --accent:#3fb0ff; --accent2:#2a7fd4;
+  --good:#37d39a; --bad:#ff6b6b; --warn:#ffcc55; --radius:14px;
+  --maxw:920px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+  line-height:1.7; -webkit-font-smoothing:antialiased; padding-bottom:40px;
+}
+#app{max-width:var(--maxw); margin:0 auto; padding:0 16px}
+header.top{display:flex; align-items:center; gap:10px; padding:18px 4px 10px}
+header.top .logo{font-size:22px}
+header.top h1{font-size:18px; margin:0; letter-spacing:.02em}
+header.top .tag{color:var(--muted); font-size:12px; margin-left:auto}
+nav.tabs{display:flex; flex-wrap:wrap; gap:6px; padding:6px 0 14px; border-bottom:1px solid var(--line); margin-bottom:18px}
+nav.tabs button{
+  background:transparent; color:var(--muted); border:1px solid transparent; border-radius:999px;
+  padding:7px 14px; font-size:13px; cursor:pointer; transition:.15s;
+}
+nav.tabs button:hover{color:var(--text); background:var(--surface)}
+nav.tabs button[aria-current="page"]{color:#08131c; background:var(--accent); font-weight:700}
+.card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px; margin:0 0 16px}
+.card h2{margin:0 0 12px; font-size:17px}
+.card h3{margin:18px 0 8px; font-size:14px; color:var(--accent)}
+.muted{color:var(--muted)}
+.row{display:flex; gap:12px; flex-wrap:wrap}
+.grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:12px}
+@media(max-width:560px){ .grid3{grid-template-columns:1fr} }
+.btn{
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  background:var(--accent); color:#08131c; border:none; border-radius:10px;
+  padding:11px 18px; font-size:14px; font-weight:700; cursor:pointer; transition:.15s;
+}
+.btn:hover{background:#5cbcff}
+.btn:active{transform:translateY(1px)}
+.btn.sub{background:var(--surface2); color:var(--text); border:1px solid var(--line)}
+.btn.sub:hover{background:#26394a}
+.btn.ghost{background:transparent; color:var(--accent); border:1px solid var(--line)}
+.btn:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent); outline-offset:2px}
+.big{font-size:15px; padding:14px 22px}
+.pill{display:inline-block; font-size:11px; padding:2px 9px; border-radius:999px; background:var(--surface2); color:var(--muted); border:1px solid var(--line)}
+.pill.done{background:rgba(55,211,154,.15); color:var(--good); border-color:rgba(55,211,154,.4)}
+.pill.warn{background:rgba(255,204,85,.14); color:var(--warn); border-color:rgba(255,204,85,.4)}
+/* progress ring */
+.ring-wrap{display:flex; align-items:center; gap:16px}
+.ring{--p:0; width:92px; height:92px; border-radius:50%; flex:0 0 auto;
+  background:conic-gradient(var(--accent) calc(var(--p)*1%), var(--surface2) 0);
+  display:flex; align-items:center; justify-content:center;}
+.ring::before{content:""; width:70px; height:70px; border-radius:50%; background:var(--surface); position:absolute}
+.ring span{position:relative; font-weight:800; font-size:19px}
+.ring{position:relative}
+/* category bars */
+.cat{margin:10px 0}
+.cat .lbl{display:flex; justify-content:space-between; font-size:13px; margin-bottom:5px}
+.bar{height:10px; border-radius:999px; background:var(--surface2); overflow:hidden; position:relative}
+.bar > i{display:block; height:100%; background:var(--good); border-radius:999px; width:0}
+.bar .line{position:absolute; top:-3px; bottom:-3px; width:2px; background:var(--warn); opacity:.8}
+.stat{background:var(--surface2); border:1px solid var(--line); border-radius:12px; padding:14px; text-align:center}
+.stat b{display:block; font-size:24px; line-height:1.2}
+.stat small{color:var(--muted); font-size:12px}
+/* textbook */
+.chapter{border:1px solid var(--line); border-radius:12px; margin:0 0 10px; overflow:hidden}
+.chapter > .head{display:flex; align-items:center; gap:10px; padding:13px 15px; cursor:pointer; background:var(--surface2)}
+.chapter > .head:hover{background:#26394a}
+.chapter > .head .t{font-weight:700; font-size:14px}
+.chapter > .body{padding:6px 16px 16px; display:none}
+.chapter.open > .body{display:block}
+.section h4{margin:14px 0 4px; font-size:14px}
+.section p{margin:0 0 6px; white-space:pre-wrap; font-size:14px; color:#d3dee8}
+/* quiz */
+.q-stem{font-size:16px; font-weight:700; margin:4px 0 14px}
+.choice{display:block; width:100%; text-align:left; background:var(--surface2); color:var(--text);
+  border:1px solid var(--line); border-radius:10px; padding:13px 15px; margin:0 0 9px; font-size:14px; cursor:pointer; transition:.12s}
+.choice:hover{border-color:var(--accent)}
+.choice:disabled{cursor:default}
+.choice.correct{border-color:var(--good); background:rgba(55,211,154,.14)}
+.choice.wrong{border-color:var(--bad); background:rgba(255,107,107,.14)}
+.explain{border-left:3px solid var(--accent); padding:10px 14px; background:var(--surface2); border-radius:8px; margin:10px 0; font-size:14px}
+.explain .verdict{font-weight:800; margin-right:6px}
+.progress-line{height:6px; background:var(--surface2); border-radius:999px; overflow:hidden; margin:0 0 16px}
+.progress-line > i{display:block; height:100%; background:var(--accent)}
+input[type=date],input[type=number],select{
+  background:var(--surface2); color:var(--text); border:1px solid var(--line); border-radius:9px; padding:9px 11px; font-size:14px}
+label.field{display:block; margin:0 0 14px; font-size:13px; color:var(--muted)}
+label.field span{display:block; margin-bottom:5px}
+table.hist{width:100%; border-collapse:collapse; font-size:13px}
+table.hist th,table.hist td{text-align:left; padding:7px 8px; border-bottom:1px solid var(--line)}
+table.hist th{color:var(--muted); font-weight:600}
+.center{text-align:center}
+.spacer{height:8px}
+.result-num{font-size:40px; font-weight:800}
+a.inline{color:var(--accent)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="logo">🎯</div>
+    <h1>iパス合格ロード</h1>
+    <div class="tag">弱点追い込みモード</div>
+  </header>
+  <nav class="tabs" id="tabs"></nav>
+  <main id="view"></main>
+</div>
+
+<script>
+"use strict";
+
+/* ============================================================
+ * DATA — 教科書コンテンツ & 問題バンク
+ * ============================================================ */
+const DATA = {};
+
+DATA.technology = { key:"technology", name:"テクノロジ系", chapters:[
+  { id:"tech-ch1", title:"基礎理論", sections:[
+    { heading:"数値と2進数", body:"・コンピュータは0と1の2進数で情報を扱う。8ビット=1バイトで、0〜255の256通りを表せる。\n・2進数→10進数は各桁の重み(…8,4,2,1)を足す。10進数→2進数は2で割った余りを下から並べる。\n・16進数は0〜9とA〜Fで表し、2進数4桁=16進数1桁で対応するため相互変換しやすい。" },
+    { heading:"論理演算とビット", body:"・AND(論理積)は両方1で1、OR(論理和)はどちらか1で1、NOT(否定)は反転、XOR(排他的論理和)は異なると1。\n・ビット演算は暗号やフラグ管理などで使われる基本操作。" },
+    { heading:"AI・機械学習の基礎", body:"・機械学習はデータからパターンを学習する手法。教師あり学習(正解付きデータ)・教師なし学習(正解なし)・強化学習(報酬で学習)に大別される。\n・ディープラーニングはニューラルネットワークを多層にした手法で、画像認識や生成AIの中核。" }
+  ], questions:[
+    { id:"tech-01", q:"2進数の 1011 を10進数で表すと？", choices:["9","11","13","15"], answer:1, explain:"8+0+2+1=11。各桁の重み(8,4,2,1)のうち1が立つ桁を足す。" },
+    { id:"tech-02", q:"10進数の 13 を2進数で表すと？", choices:["1011","1101","1110","1001"], answer:1, explain:"13=8+4+1 なので 1101。" },
+    { id:"tech-03", q:"1バイトで表現できる情報の組合せは何通りか？", choices:["8通り","16通り","128通り","256通り"], answer:3, explain:"1バイト=8ビット=2の8乗=256通り。" },
+    { id:"tech-04", q:"論理積(AND)の説明として正しいものは？", choices:["どちらか一方でも1なら1","両方が1のときだけ1","入力を反転する","異なるときだけ1"], answer:1, explain:"ANDは両方1のときだけ1。どちらか1で1はOR、反転はNOT、異なると1はXOR。" },
+    { id:"tech-05", q:"排他的論理和(XOR)で 1 XOR 1 の結果は？", choices:["0","1","2","不定"], answer:0, explain:"XORは入力が異なるときだけ1。同じ値どうしは0になる。" },
+    { id:"tech-06", q:"教師あり学習の説明として最も適切なものは？", choices:["正解ラベル付きデータから学習する","報酬を手がかりに試行錯誤で学習する","正解のないデータから構造を見つける","人間がルールを直接記述する"], answer:0, explain:"教師あり学習は入力と正解の組で学習。正解なしは教師なし学習、報酬型は強化学習。" },
+    { id:"tech-07", q:"16進数の1桁は2進数の何桁に対応するか？", choices:["2桁","3桁","4桁","8桁"], answer:2, explain:"16=2の4乗なので16進1桁=2進4桁。相互変換が容易になる。" },
+    { id:"tech-08", q:"ディープラーニングの基盤となっている技術は？", choices:["リレーショナルデータベース","ニューラルネットワーク","公開鍵暗号","ハッシュテーブル"], answer:1, explain:"ディープラーニングは多層のニューラルネットワークを用いる機械学習手法。" }
+  ]},
+  { id:"tech-ch2", title:"アルゴリズムとプログラミング", sections:[
+    { heading:"アルゴリズムの基本", body:"・アルゴリズムは問題を解く手順。フローチャートで表す。制御構造は順次・選択(分岐)・繰返し(ループ)の3つ。\n・探索は線形探索(先頭から順)と2分探索(整列済みを半分ずつ)。整列(ソート)にはバブルソートなどがある。" },
+    { heading:"データ構造", body:"・スタックは後入れ先出し(LIFO)、キューは先入れ先出し(FIFO)。\n・配列は添字でアクセス、リストは要素をポインタでつなぐ。木構造は階層データを表す。" },
+    { heading:"プログラミングと言語", body:"・変数は値を入れる箱。関数は処理のまとまり。\n・HTMLは文書構造を表すマークアップ言語、CSSは見た目、JavaScriptは動作。XML/JSONはデータ交換に使う。" }
+  ], questions:[
+    { id:"tech-09", q:"アルゴリズムの3つの基本制御構造の組合せとして正しいものは？", choices:["入力・処理・出力","順次・選択・繰返し","変数・関数・戻り値","AND・OR・NOT"], answer:1, explain:"制御構造は順次・選択(分岐)・繰返し(ループ)の3つ。" },
+    { id:"tech-10", q:"後入れ先出し(LIFO)のデータ構造はどれか？", choices:["キュー","スタック","配列","木"], answer:1, explain:"スタックはLIFO。最後に入れたものを最初に取り出す。FIFOはキュー。" },
+    { id:"tech-11", q:"整列済みデータに対し範囲を半分ずつ絞って探す方法は？", choices:["線形探索","2分探索","ハッシュ探索","全探索"], answer:1, explain:"2分探索は整列済みが前提で、中央と比較し範囲を半分に絞る。効率が良い。" },
+    { id:"tech-12", q:"Webページの文書構造を記述するための言語は？", choices:["CSS","HTML","SQL","JSON"], answer:1, explain:"HTMLは構造。CSSは見た目、SQLはDB操作、JSONはデータ交換形式。" },
+    { id:"tech-13", q:"先入れ先出し(FIFO)で処理されるデータ構造は？", choices:["スタック","キュー","2分木","ヒープ"], answer:1, explain:"キューはFIFO。待ち行列のように先に入れたものから出す。" },
+    { id:"tech-14", q:"データ交換に使われる、タグで構造を表す形式はどれか？", choices:["XML","EXE","BMP","MP3"], answer:0, explain:"XMLはタグで構造化したデータ記述形式。異なるシステム間のデータ交換に使う。" }
+  ]},
+  { id:"tech-ch3", title:"コンピュータ構成要素", sections:[
+    { heading:"CPUとクロック", body:"・CPU(中央処理装置)は演算と制御を担う。クロック周波数(Hz)が高いほど1秒あたりの処理回数が多く、一般に高速。\n・コア数が多いと並列処理に強い。" },
+    { heading:"記憶装置の階層", body:"・主記憶(メインメモリ)は高速だが電源を切ると消える(揮発性)。RAMが該当。ROMは読み出し専用で不揮発。\n・キャッシュメモリはCPUと主記憶の速度差を埋める高速メモリ。\n・補助記憶(SSD/HDD)は大容量で不揮発だが低速。" },
+    { heading:"入出力と周辺", body:"・USBは周辺機器接続の標準規格。GPUは画像処理に特化。\n・デバイスドライバはOSと周辺機器の橋渡しをするソフトウェア。" }
+  ], questions:[
+    { id:"tech-15", q:"CPUのクロック周波数が高いほど一般に何が向上するか？", choices:["記憶容量","処理速度","消費電力の少なさ","画面解像度"], answer:1, explain:"クロック周波数は1秒あたりの処理回数の目安。高いほど一般に高速。" },
+    { id:"tech-16", q:"CPUと主記憶の速度差を埋めるために置かれる高速メモリは？", choices:["ROM","キャッシュメモリ","補助記憶","仮想記憶"], answer:1, explain:"キャッシュメモリはCPU近くに置く高速メモリで、主記憶との速度差を緩和する。" },
+    { id:"tech-17", q:"電源を切ると内容が消える揮発性メモリはどれか？", choices:["ROM","RAM","SSD","DVD"], answer:1, explain:"RAMは揮発性。ROM・SSD・DVDは電源を切っても保持する不揮発性。" },
+    { id:"tech-18", q:"主記憶と比べた補助記憶(SSD/HDD)の特徴として正しいものは？", choices:["高速・小容量・揮発性","低速・大容量・不揮発性","高速・大容量・揮発性","低速・小容量・不揮発性"], answer:1, explain:"補助記憶は主記憶より低速だが大容量で不揮発。電源を切ってもデータが残る。" },
+    { id:"tech-19", q:"読み出し専用で、電源を切っても内容が保持されるメモリは？", choices:["RAM","ROM","キャッシュ","レジスタ"], answer:1, explain:"ROM(Read Only Memory)は読み出し専用の不揮発メモリ。" },
+    { id:"tech-20", q:"OSと周辺機器の間を仲介するソフトウェアを何というか？", choices:["コンパイラ","デバイスドライバ","ファームウェア","ミドルウェア"], answer:1, explain:"デバイスドライバは周辺機器を制御するためにOSと機器を橋渡しする。" },
+    { id:"tech-21", q:"画像処理に特化し、並列演算を得意とする装置は？", choices:["CPU","GPU","RAM","NIC"], answer:1, explain:"GPUは多数の演算を並列処理でき、画像処理やAI計算に活用される。" }
+  ]},
+  { id:"tech-ch4", title:"システム構成と信頼性", sections:[
+    { heading:"システム構成", body:"・クライアントサーバは処理を要求する側(クライアント)と提供する側(サーバ)に分ける方式。\n・仮想化は1台の物理サーバ上に複数の仮想マシンを動かす技術。クラウドはネット越しに資源を利用する形態(IaaS/PaaS/SaaS)。" },
+    { heading:"信頼性(RASIS)と稼働率", body:"・RASISは信頼性・可用性・保守性・完全性・安全性の指標。\n・稼働率=MTBF/(MTBF+MTTR)。MTBFは平均故障間隔(長いほど良い)、MTTRは平均修復時間(短いほど良い)。\n・直列システムの稼働率は各稼働率の積、並列(冗長)は 1-(1-a)(1-b) で高まる。" },
+    { heading:"バックアップと信頼性設計", body:"・フルバックアップは全データ、差分は前回フル以降の変更、増分は前回バックアップ以降の変更。\n・フォールトトレラントは故障してもシステムを止めない設計、フェールセーフは安全側に停止する設計。" }
+  ], questions:[
+    { id:"tech-22", q:"稼働率を求める式として正しいものは？", choices:["MTTR/(MTBF+MTTR)","MTBF/(MTBF+MTTR)","MTBF/MTTR","MTBF×MTTR"], answer:1, explain:"稼働率=MTBF/(MTBF+MTTR)。故障間隔が長く修復が速いほど高くなる。" },
+    { id:"tech-23", q:"MTBF(平均故障間隔)についての説明で正しいものは？", choices:["短いほど信頼性が高い","長いほど信頼性が高い","修復にかかる時間である","値が0だと最良"], answer:1, explain:"MTBFは故障せず動く平均時間。長いほど故障しにくく信頼性が高い。" },
+    { id:"tech-24", q:"稼働率0.9の装置を2台並列(冗長)にしたときの稼働率は？", choices:["0.81","0.90","0.99","1.00"], answer:2, explain:"並列は1-(1-0.9)(1-0.9)=1-0.01=0.99。冗長化で可用性が上がる。" },
+    { id:"tech-25", q:"1台の物理サーバ上で複数のOSを動かす技術を何というか？", choices:["正規化","仮想化","多重化","符号化"], answer:1, explain:"仮想化により1台の物理機器上に複数の仮想マシンを構築できる。" },
+    { id:"tech-26", q:"アプリケーションソフトをインターネット経由で利用するクラウド形態は？", choices:["IaaS","PaaS","SaaS","DaaS"], answer:2, explain:"SaaSはソフトウェアを提供。IaaSはインフラ、PaaSは開発実行環境を提供する。" },
+    { id:"tech-27", q:"故障しても安全な方向に停止させる設計思想を何というか？", choices:["フェールセーフ","フールプルーフ","フォールトトレランス","フェールソフト"], answer:0, explain:"フェールセーフは故障時に安全側へ倒す設計。フールプルーフは誤操作を防ぐ設計。" },
+    { id:"tech-28", q:"前回のフルバックアップ以降に変更されたデータだけを保存する方式は？", choices:["フルバックアップ","差分バックアップ","増分バックアップ","スナップショット"], answer:1, explain:"差分は前回フル以降の変更分。増分は前回バックアップ(種類問わず)以降の変更分。" }
+  ]},
+  { id:"tech-ch5", title:"ネットワーク", sections:[
+    { heading:"ネットワークの基礎", body:"・LANは構内、WANは広域のネットワーク。通信規約をプロトコルという。\n・TCP/IPがインターネットの標準。IPは経路制御、TCPは信頼性のある通信を担う。" },
+    { heading:"主要プロトコルとIPアドレス", body:"・HTTP/HTTPSはWeb、SMTPは送信、POP/IMAPは受信、DNSはドメイン名とIPアドレスの変換。\n・IPアドレスは機器を識別する番号。IPv4は32ビット。プライベートIPは組織内用。" },
+    { heading:"無線と通信量", body:"・Wi-Fiは無線LANの規格。ESSIDで接続先を識別、WPA2/WPA3で暗号化する。\n・通信時間の目安=データ量÷実効速度。伝送効率を掛けて実効速度を求める。" }
+  ], questions:[
+    { id:"tech-29", q:"ドメイン名とIPアドレスを相互変換する仕組みは？", choices:["DHCP","DNS","SMTP","FTP"], answer:1, explain:"DNSはドメイン名(例 example.com)とIPアドレスを対応づける。" },
+    { id:"tech-30", q:"電子メールの送信に使われるプロトコルはどれか？", choices:["POP3","IMAP","SMTP","HTTP"], answer:2, explain:"SMTPは送信用。受信はPOP3やIMAPを使う。" },
+    { id:"tech-31", q:"Web通信を暗号化して安全にやり取りするプロトコルは？", choices:["HTTP","HTTPS","FTP","Telnet"], answer:1, explain:"HTTPSはHTTPをTLSで暗号化した通信。盗聴・改ざんを防ぐ。" },
+    { id:"tech-32", q:"IPアドレスを機器に自動的に割り当てるプロトコルは？", choices:["DNS","DHCP","ARP","NAT"], answer:1, explain:"DHCPはIPアドレスなどのネットワーク設定を自動配布する。" },
+    { id:"tech-33", q:"構内(建物内など狭い範囲)のネットワークを指す用語は？", choices:["WAN","LAN","VPN","ISP"], answer:1, explain:"LANは構内ネットワーク、WANは広域ネットワーク。" },
+    { id:"tech-34", q:"無線LANの暗号化方式として現在推奨されるものは？", choices:["WEP","WPA2/WPA3","MACアドレス","SSID"], answer:1, explain:"WEPは脆弱で非推奨。WPA2/WPA3が推奨。SSIDは識別名で暗号化ではない。" },
+    { id:"tech-35", q:"組織内だけで使うために予約されたIPアドレスを何というか？", choices:["グローバルIPアドレス","プライベートIPアドレス","ループバックアドレス","ブロードキャストアドレス"], answer:1, explain:"プライベートIPは組織内用。インターネットへ出る際はNATでグローバルIPに変換する。" },
+    { id:"tech-36", q:"インターネットの標準となっている通信プロトコル群は？", choices:["TCP/IP","OSI","IPX/SPX","NetBIOS"], answer:0, explain:"TCP/IPがインターネットの事実上の標準プロトコル。" }
+  ]},
+  { id:"tech-ch6", title:"情報セキュリティ", sections:[
+    { heading:"情報セキュリティの3要素", body:"・機密性(Confidentiality):許可された人だけがアクセスできる。\n・完全性(Integrity):情報が正確で改ざんされていない。\n・可用性(Availability):必要なとき使える。頭文字でCIAという。" },
+    { heading:"脅威とマルウェア", body:"・マルウェアは悪意あるソフトの総称(ウイルス・ワーム・トロイの木馬・ランサムウェア)。\n・フィッシングは偽サイトへ誘導し情報を盗む。標的型攻撃は特定組織を狙う。ソーシャルエンジニアリングは人の心理の隙を突く。" },
+    { heading:"暗号と認証", body:"・共通鍵暗号は暗号化と復号に同じ鍵(高速だが鍵配送が課題)。公開鍵暗号は公開鍵で暗号化し秘密鍵で復号(鍵配送に強い)。\n・デジタル署名は送信者の秘密鍵で作り、なりすまし・改ざんを検知。認証は本人確認で、多要素認証(知識・所持・生体)が有効。\n・ハッシュ関数は元に戻せず、改ざん検知に使う。" }
+  ], questions:[
+    { id:"tech-37", q:"情報セキュリティの3要素(CIA)の組合せとして正しいものは？", choices:["機密性・完全性・可用性","機密性・冗長性・保守性","効率性・完全性・可用性","機密性・完全性・拡張性"], answer:0, explain:"CIA=Confidentiality(機密性)・Integrity(完全性)・Availability(可用性)。" },
+    { id:"tech-38", q:"データが改ざんされず正確である性質を指すものは？", choices:["機密性","完全性","可用性","責任追跡性"], answer:1, explain:"完全性(Integrity)は情報が正確で改ざんされていないこと。" },
+    { id:"tech-39", q:"データを暗号化して身代金を要求するマルウェアはどれか？", choices:["ワーム","ランサムウェア","スパイウェア","アドウェア"], answer:1, explain:"ランサムウェアはファイルを暗号化し、復旧と引き換えに身代金を要求する。" },
+    { id:"tech-40", q:"公開鍵暗号方式で、送信者がデータを暗号化するときに使う鍵は？", choices:["受信者の公開鍵","受信者の秘密鍵","送信者の公開鍵","送信者の秘密鍵"], answer:0, explain:"公開鍵暗号では受信者の公開鍵で暗号化し、受信者だけが持つ秘密鍵で復号する。" },
+    { id:"tech-41", q:"共通鍵暗号方式の課題として最も適切なものは？", choices:["処理が非常に遅い","鍵を安全に相手へ渡す配送が難しい","暗号化できるデータが小さい","復号ができない"], answer:1, explain:"共通鍵は高速だが、同じ鍵を安全に共有する鍵配送が課題。公開鍵暗号がこれを解決する。" },
+    { id:"tech-42", q:"デジタル署名によって確認できることとして正しいものは？", choices:["通信速度","なりすましと改ざんの有無","記憶容量","可用性の高さ"], answer:1, explain:"デジタル署名は送信者本人であること(なりすまし防止)と改ざんされていないことを確認できる。" },
+    { id:"tech-43", q:"偽のメールやWebサイトで個人情報を盗み取る手口は？", choices:["フィッシング","DoS攻撃","SQLインジェクション","ゼロデイ攻撃"], answer:0, explain:"フィッシングは正規を装った偽サイト等へ誘導し、認証情報を詐取する。" },
+    { id:"tech-44", q:"人の心理や行動の隙を突いて情報を得る攻撃を何というか？", choices:["ソーシャルエンジニアリング","ブルートフォース","クロスサイトスクリプティング","中間者攻撃"], answer:0, explain:"ソーシャルエンジニアリングは、なりすまし電話や覗き見など人的な隙を突く。" },
+    { id:"tech-45", q:"認証を強くするための多要素認証で組み合わせる要素の例は？", choices:["同じパスワードを2回","知識・所持・生体の異なる要素","IDとユーザ名","公開鍵と公開鍵"], answer:1, explain:"多要素認証は知識(パスワード)・所持(トークン)・生体(指紋)など異なる種類を組み合わせる。" },
+    { id:"tech-46", q:"入力データを固定長の値に変換し、元に戻せない性質で改ざん検知に使う関数は？", choices:["圧縮関数","ハッシュ関数","乱数関数","変換テーブル"], answer:1, explain:"ハッシュ関数は一方向性を持ち、同じ入力からは同じ値。改ざん検知やパスワード保管に使う。" }
+  ]},
+  { id:"tech-ch7", title:"データベース", sections:[
+    { heading:"関係データベース", body:"・関係データベースは表(テーブル)で管理。行(レコード)と列(フィールド)からなる。\n・主キーは行を一意に識別する列。外部キーは他表の主キーを参照し、表どうしを関連づける。" },
+    { heading:"正規化とSQL", body:"・正規化はデータの重複や矛盾を防ぐために表を分割する設計。\n・SQLはDB操作言語。SELECT(検索)・INSERT(追加)・UPDATE(更新)・DELETE(削除)。" },
+    { heading:"トランザクション", body:"・トランザクションは一連の処理をまとめた単位。ACID特性(原子性・一貫性・独立性・耐久性)を満たす。\n・コミットで確定、ロールバックで取消し。排他制御で同時更新の矛盾を防ぐ。" }
+  ], questions:[
+    { id:"tech-47", q:"関係データベースで、行を一意に識別するための列を何というか？", choices:["外部キー","主キー","インデックス","候補列"], answer:1, explain:"主キーは表の各行を一意に識別する。重複や空値は許されない。" },
+    { id:"tech-48", q:"他の表の主キーを参照して表どうしを関連づける列は？", choices:["主キー","外部キー","代替キー","スーパーキー"], answer:1, explain:"外部キーは他表の主キーを参照し、表間の関連(参照整合性)を保つ。" },
+    { id:"tech-49", q:"データの重複や矛盾を避けるために表を適切に分割する設計を何というか？", choices:["正規化","多重化","暗号化","仮想化"], answer:0, explain:"正規化はデータの重複・更新時の矛盾を防ぐための表の設計手法。" },
+    { id:"tech-50", q:"表からデータを検索するSQL命令はどれか？", choices:["INSERT","SELECT","UPDATE","DELETE"], answer:1, explain:"SELECTは検索。INSERTは追加、UPDATEは更新、DELETEは削除。" },
+    { id:"tech-51", q:"トランザクションを確定させる操作を何というか？", choices:["ロールバック","コミット","ロック","チェックポイント"], answer:1, explain:"コミットで処理を確定。取消しはロールバック。" },
+    { id:"tech-52", q:"複数の利用者が同じデータを同時更新して矛盾するのを防ぐ仕組みは？", choices:["正規化","排他制御","バックアップ","インデックス"], answer:1, explain:"排他制御(ロック)により、同時更新による不整合を防ぐ。" }
+  ]}
+]};
+
+DATA.strategy = { key:"strategy", name:"ストラテジ系", chapters:[
+  { id:"strat-ch1", title:"企業活動と会計", sections:[
+    { heading:"企業活動とマネジメント", body:"・PDCA(計画→実行→評価→改善)で業務を継続的に改善する。\n・BCP(事業継続計画)は災害時などでも事業を継続・早期復旧するための計画。CSRは企業の社会的責任。" },
+    { heading:"問題解決とOR/IE", body:"・QC7つ道具(パレート図・特性要因図・ヒストグラム等)で品質管理を行う。\n・在庫管理や線形計画法など数理的手法で最適化する。ブレーンストーミングは自由な発想でアイデアを出す。" },
+    { heading:"会計と財務", body:"・損益分岐点は利益も損失も出ない売上高。固定費÷(1-変動費率)で求める。\n・財務諸表は貸借対照表(資産・負債・純資産)、損益計算書(収益・費用・利益)など。" }
+  ], questions:[
+    { id:"strat-01", q:"継続的改善の考え方 PDCA の並びとして正しいものは？", choices:["計画→実行→評価→改善","実行→計画→改善→評価","計画→評価→実行→改善","評価→計画→実行→改善"], answer:0, explain:"PDCAはPlan(計画)→Do(実行)→Check(評価)→Act(改善)を繰り返す。" },
+    { id:"strat-02", q:"災害などの緊急時にも事業を継続・早期復旧するための計画は？", choices:["CSR","BCP","CRM","SCM"], answer:1, explain:"BCP(Business Continuity Plan)=事業継続計画。中断リスクに備える。" },
+    { id:"strat-03", q:"損益分岐点の説明として正しいものは？", choices:["利益が最大になる売上高","利益も損失も出ない売上高","固定費だけの合計","変動費だけの合計"], answer:1, explain:"損益分岐点は売上と費用が等しく、利益がちょうど0になる売上高。" },
+    { id:"strat-04", q:"貸借対照表が表すものとして正しいものは？", choices:["一定期間の収益と費用","ある時点の資産・負債・純資産","現金の増減","従業員数の推移"], answer:1, explain:"貸借対照表(B/S)はある時点の財政状態(資産・負債・純資産)を示す。収益と費用は損益計算書。" },
+    { id:"strat-05", q:"問題の原因を魚の骨のような図で整理する手法は？", choices:["パレート図","特性要因図","散布図","管理図"], answer:1, explain:"特性要因図(フィッシュボーン)は結果に対する要因を体系的に整理する。" },
+    { id:"strat-06", q:"パレート図の主な用途として適切なものは？", choices:["原因の因果関係を示す","項目を大きい順に並べ重点を把握する","2変数の相関を見る","時系列の変化を追う"], answer:1, explain:"パレート図は項目を大きい順に並べ累積を示し、重点(上位)を把握する。" },
+    { id:"strat-07", q:"自由な発想を促し、批判せず量を重視してアイデアを出す技法は？", choices:["ブレーンストーミング","デシジョンツリー","ロールプレイング","デルファイ法"], answer:0, explain:"ブレーンストーミングは批判厳禁・自由奔放・便乗歓迎・質より量が原則。" },
+    { id:"strat-08", q:"企業の社会的責任を表す略語はどれか？", choices:["CSR","ROI","KPI","SLA"], answer:0, explain:"CSR(Corporate Social Responsibility)=企業の社会的責任。" },
+    { id:"strat-09", q:"制約条件のもとで利益最大などの最適解を求める数理的手法は？", choices:["線形計画法","回帰分析","モンテカルロ法","デルファイ法"], answer:0, explain:"線形計画法は1次式の制約下で目的関数を最適化する手法。" }
+  ]},
+  { id:"strat-ch2", title:"法務と標準化", sections:[
+    { heading:"知的財産権", body:"・著作権はプログラムや文章などの著作物を保護(申請不要で発生)。\n・産業財産権は特許権・実用新案権・意匠権・商標権(特許庁への出願・登録が必要)。" },
+    { heading:"セキュリティ・情報関連法", body:"・不正アクセス禁止法は他人のIDでの無断ログイン等を禁止。\n・個人情報保護法は個人情報の適正な取扱いを義務づける。マイナンバー法も関連。" },
+    { heading:"労働・取引と標準化", body:"・労働者派遣は派遣元と雇用関係、指揮命令は派遣先。請負は成果物に責任を負い指揮命令は受けない。\n・標準化はJIS(国内)・ISO(国際)など。JANコードやQRコードも標準化の例。" }
+  ], questions:[
+    { id:"strat-10", q:"プログラムや文書などの著作物を保護する権利で、出願不要で発生するものは？", choices:["特許権","著作権","商標権","意匠権"], answer:1, explain:"著作権は創作した時点で発生し出願不要。特許・商標・意匠は出願・登録が必要な産業財産権。" },
+    { id:"strat-11", q:"次のうち産業財産権に含まれないものは？", choices:["特許権","実用新案権","著作権","商標権"], answer:2, explain:"産業財産権は特許・実用新案・意匠・商標の4つ。著作権は含まれない。" },
+    { id:"strat-12", q:"他人のIDやパスワードを無断で使ってログインする行為を禁じる法律は？", choices:["個人情報保護法","不正アクセス禁止法","著作権法","特定商取引法"], answer:1, explain:"不正アクセス禁止法は他人の識別符号での不正ログインなどを禁止する。" },
+    { id:"strat-13", q:"個人情報を取り扱う事業者に適正な取扱いを義務づける法律は？", choices:["不正競争防止法","個人情報保護法","労働基準法","下請法"], answer:1, explain:"個人情報保護法は個人情報の取得・利用・第三者提供などのルールを定める。" },
+    { id:"strat-14", q:"労働者派遣における指揮命令関係として正しいものは？", choices:["派遣元が指揮命令する","派遣先が指揮命令する","本人が自由に決める","指揮命令は発生しない"], answer:1, explain:"派遣は雇用は派遣元、指揮命令は派遣先。請負は指揮命令を受けず成果物に責任を負う。" },
+    { id:"strat-15", q:"請負契約の特徴として正しいものは？", choices:["発注者が作業者に直接指揮命令できる","成果物の完成に責任を負う","雇用関係が発注者と作業者に生じる","時間単位で労働力を提供する"], answer:1, explain:"請負は仕事の完成(成果物)に責任を負い、発注者からの指揮命令は受けない。" },
+    { id:"strat-16", q:"国際的な標準化を行う機関はどれか？", choices:["JIS","ISO","IPA","JPCERT"], answer:1, explain:"ISOは国際標準化機構。JISは日本産業規格(国内標準)。" },
+    { id:"strat-17", q:"商品識別に使われるバーコードの標準規格はどれか？", choices:["JANコード","IPアドレス","MACアドレス","ハッシュ値"], answer:0, explain:"JANコードは商品識別用のバーコード規格で、標準化の代表例。" },
+    { id:"strat-18", q:"営業秘密の不正取得などを規制する法律はどれか？", choices:["不正競争防止法","著作権法","労働者派遣法","電子署名法"], answer:0, explain:"不正競争防止法は営業秘密の侵害や模倣品などの不正競争を規制する。" }
+  ]},
+  { id:"strat-ch3", title:"経営戦略とマーケティング", sections:[
+    { heading:"経営戦略の分析手法", body:"・SWOT分析は強み・弱み・機会・脅威を整理する。\n・PPM(プロダクトポートフォリオマネジメント)は市場成長率と市場占有率で事業を花形・金のなる木・問題児・負け犬に分類。\n・3C(顧客・競合・自社)で環境を分析する。" },
+    { heading:"マーケティング", body:"・マーケティングミックス(4P)は製品・価格・流通・プロモーション。\n・CRMは顧客関係管理で顧客満足と継続を高める。市場をニーズで分けるのがセグメンテーション。" },
+    { heading:"経営管理と評価", body:"・BSC(バランススコアカード)は財務・顧客・業務プロセス・学習と成長の4視点で評価。\n・KGIは最終目標、KPIは中間指標、CSFは重要成功要因。" }
+  ], questions:[
+    { id:"strat-19", q:"強み・弱み・機会・脅威の4つで分析する手法は？", choices:["SWOT分析","PPM","3C分析","4P分析"], answer:0, explain:"SWOTはStrength・Weakness・Opportunity・Threatの4要素で内外環境を分析する。" },
+    { id:"strat-20", q:"PPMで、市場成長率が低く市場占有率が高い事業の分類は？", choices:["花形","金のなる木","問題児","負け犬"], answer:1, explain:"低成長・高占有は「金のなる木」。安定的に資金を生む。" },
+    { id:"strat-21", q:"マーケティングの4Pに含まれないものはどれか？", choices:["製品(Product)","価格(Price)","人材(People)","流通(Place)"], answer:2, explain:"4PはProduct・Price・Place・Promotion。Peopleは含まれない。" },
+    { id:"strat-22", q:"顧客・競合・自社の3つの視点で市場環境を分析する手法は？", choices:["3C分析","5フォース","VRIO","PEST"], answer:0, explain:"3C分析はCustomer(顧客)・Competitor(競合)・Company(自社)で分析する。" },
+    { id:"strat-23", q:"最終的な目標達成度を測る指標を何というか？", choices:["KPI","KGI","CSF","ROI"], answer:1, explain:"KGI(重要目標達成指標)は最終目標。KPIは中間指標、CSFは重要成功要因。" },
+    { id:"strat-24", q:"顧客情報を一元管理し良好な関係づくりに活用する仕組みは？", choices:["SCM","CRM","ERP","MRP"], answer:1, explain:"CRM(顧客関係管理)は顧客満足・継続を高めるための顧客情報管理。SCMは供給連鎖管理。" },
+    { id:"strat-25", q:"財務・顧客・業務プロセス・学習と成長の4視点で経営を評価する手法は？", choices:["BSC","SWOT","PPM","BPR"], answer:0, explain:"BSC(バランススコアカード)は4つの視点で戦略と業績を評価する。" },
+    { id:"strat-26", q:"市場を年齢や地域などの共通ニーズで分けることを何というか？", choices:["ターゲティング","セグメンテーション","ポジショニング","ブランディング"], answer:1, explain:"セグメンテーションは市場をニーズ等で細分化すること。次に狙いを定めるのがターゲティング。" },
+    { id:"strat-27", q:"複数事業への経営資源配分を市場成長率と占有率で検討する手法は？", choices:["PPM","4P","3C","SWOT"], answer:0, explain:"PPMは市場成長率と市場占有率のマトリクスで事業ポートフォリオを検討する。" }
+  ]},
+  { id:"strat-ch4", title:"ビジネスインダストリと活用", sections:[
+    { heading:"各種システムとIoT", body:"・POSシステムは販売時点で売上・在庫データを収集する。\n・IoTはモノをネットにつなぎデータを収集・制御。センサやRFID、組込みシステムが関わる。" },
+    { heading:"e-ビジネスとAI活用", body:"・EC(電子商取引)、電子マネー、ロングテールなどネットビジネスの用語。\n・AIはチャットボット、需要予測、画像診断などに活用。RPAは定型業務の自動化ソフト。" },
+    { heading:"データ活用", body:"・ビッグデータは大量・多様・高速に生成されるデータ。データサイエンスやBIツールで意思決定に活用する。\n・DX(デジタルトランスフォーメーション)はデジタル技術でビジネスや組織を変革すること。" }
+  ], questions:[
+    { id:"strat-28", q:"販売時点の情報をリアルタイムに収集・管理するシステムは？", choices:["POSシステム","MRP","CADシステム","GISシステム"], answer:0, explain:"POS(Point Of Sales)は販売時点で商品・売上・在庫データを収集する。" },
+    { id:"strat-29", q:"さまざまなモノをインターネットにつなぎ、データ収集や制御を行う概念は？", choices:["IoT","VPN","CRM","BPR"], answer:0, explain:"IoT(Internet of Things)はモノをネットにつなぎデータをやり取りする。" },
+    { id:"strat-30", q:"定型的なPC作業をソフトウェアのロボットで自動化する技術は？", choices:["RPA","ERP","EDI","POS"], answer:0, explain:"RPA(Robotic Process Automation)は定型業務を自動化するソフトウェア技術。" },
+    { id:"strat-31", q:"デジタル技術を活用してビジネスモデルや組織を変革することを何というか？", choices:["DX","EC","BI","QC"], answer:0, explain:"DX(デジタルトランスフォーメーション)はデジタル技術による変革を指す。" },
+    { id:"strat-32", q:"大量・多様・高速に生成される多種類のデータを指す用語は？", choices:["メタデータ","ビッグデータ","マスタデータ","テストデータ"], answer:1, explain:"ビッグデータはVolume・Variety・Velocityが特徴とされる大量多様なデータ。" },
+    { id:"strat-33", q:"人手を介さず企業間で電子的に取引データを交換する仕組みは？", choices:["EDI","SNS","CMS","LMS"], answer:0, explain:"EDI(電子データ交換)は企業間で受発注などのデータを標準形式で交換する。" },
+    { id:"strat-34", q:"問い合わせに自動応答するAI活用の代表例はどれか？", choices:["チャットボット","スプレッドシート","ファイアウォール","データベース"], answer:0, explain:"チャットボットは自然言語処理を用いた自動応答システムで、サポート等に活用される。" },
+    { id:"strat-35", q:"蓄積データを分析し経営の意思決定を支援するツール群を何というか？", choices:["BIツール","OSツール","CADツール","開発ツール"], answer:0, explain:"BI(ビジネスインテリジェンス)ツールはデータを可視化・分析し意思決定を支援する。" }
+  ]},
+  { id:"strat-ch5", title:"システム戦略と企画", sections:[
+    { heading:"情報システム戦略", body:"・情報システム戦略は経営戦略に基づき全体最適の観点でIT活用方針を定める。EA(エンタープライズアーキテクチャ)で全体を体系化。\n・BPR(業務プロセス再構築)は業務を抜本的に見直す。BPMは継続的に改善する。" },
+    { heading:"ソリューションと活用", body:"・SaaS/クラウドサービスやアウトソーシングでシステムを利用・委託する。\n・SoR(記録のシステム)とSoE(つながりのシステム)など、目的で使い分ける考え方もある。" },
+    { heading:"システム化計画と調達", body:"・システム開発は 企画→要件定義→開発→運用→保守 の流れ。要件定義で利用者の要求をまとめる。\n・調達ではRFI(情報提供依頼)で情報収集し、RFP(提案依頼書)でベンダに提案を求める。" }
+  ], questions:[
+    { id:"strat-36", q:"ベンダに具体的な提案を依頼するために提示する文書はどれか？", choices:["RFI","RFP","SLA","WBS"], answer:1, explain:"RFP(提案依頼書)は要件を示しベンダに提案を求める。RFIは事前の情報提供依頼。" },
+    { id:"strat-37", q:"調達の初期段階で、製品や技術の情報提供を依頼する文書は？", choices:["RFI","RFP","SLA","NDA"], answer:0, explain:"RFI(情報提供依頼書)は候補ベンダから情報を集める初期段階の文書。" },
+    { id:"strat-38", q:"業務プロセスを抜本的に見直し再構築することを何というか？", choices:["BPR","CRM","MRP","SFA"], answer:0, explain:"BPR(ビジネスプロセスリエンジニアリング)は業務プロセスの抜本的再設計。" },
+    { id:"strat-39", q:"システム開発の一般的な流れとして正しい順序は？", choices:["要件定義→企画→開発→運用","企画→要件定義→開発→運用","開発→企画→要件定義→運用","企画→開発→要件定義→運用"], answer:1, explain:"企画→要件定義→開発→運用→保守の流れが基本。要件定義で要求を明確化する。" },
+    { id:"strat-40", q:"要件定義工程で主に行うことは？", choices:["プログラムのコーディング","利用者の要求をまとめ仕様を明確化する","ハードウェアの故障修理","本番データの入力"], answer:1, explain:"要件定義は利用者の要求を整理し、システムに必要な機能・性能を明確にする工程。" },
+    { id:"strat-41", q:"企業全体の業務とシステムを体系的に整理し全体最適を図る手法は？", choices:["EA","SLA","QC","PPM"], answer:0, explain:"EA(エンタープライズアーキテクチャ)は組織全体の構造を体系化し全体最適を目指す。" },
+    { id:"strat-42", q:"自社の業務の一部を外部の専門業者に委託することを何というか？", choices:["アウトソーシング","インソーシング","オフショア開発","内製化"], answer:0, explain:"アウトソーシングは業務を外部委託すること。海外委託は特にオフショアと呼ぶ。" },
+    { id:"strat-43", q:"情報システム戦略を策定する際の基本的な考え方として適切なものは？", choices:["部門ごとに個別最適を優先する","経営戦略に基づき全体最適を目指す","コストは考慮しない","現場の要望を無条件に全て採用する"], answer:1, explain:"情報システム戦略は経営戦略と整合し、組織全体の最適化を目指して策定する。" }
+  ]}
+]};
+
+DATA.management = { key:"management", name:"マネジメント系", chapters:[
+  { id:"mng-ch1", title:"システム開発技術", sections:[
+    { heading:"開発プロセス", body:"・開発は 要件定義→設計→プログラミング→テスト→運用 と進む。\n・外部設計は利用者から見た機能、内部設計は内部の仕組みを設計する。" },
+    { heading:"開発モデル", body:"・ウォーターフォールは工程を順に進める(前工程に戻りにくい)。\n・アジャイルは短い反復で開発し変化に対応(スクラム等)。プロトタイピングは試作品で確認する。" },
+    { heading:"テストとレビュー", body:"・単体テスト→結合テスト→システムテスト→運用テストの順。\n・ホワイトボックステストは内部ロジック、ブラックボックステストは入出力に着目。レビューで早期に欠陥を発見する。" }
+  ], questions:[
+    { id:"mng-01", q:"工程を上流から下流へ順番に進め、後戻りしにくい開発モデルは？", choices:["ウォーターフォールモデル","アジャイル","スパイラルモデル","プロトタイピング"], answer:0, explain:"ウォーターフォールは各工程を順に進める古典的モデル。後戻りが難しい。" },
+    { id:"mng-02", q:"短い期間の反復で開発を繰り返し、変化に柔軟に対応する開発手法は？", choices:["アジャイル開発","ウォーターフォール","V字モデル","一括開発"], answer:0, explain:"アジャイルは短い反復(イテレーション)を繰り返し、要求の変化に対応する。スクラムが代表例。" },
+    { id:"mng-03", q:"プログラムの内部構造(ロジック)に着目して行うテストは？", choices:["ブラックボックステスト","ホワイトボックステスト","負荷テスト","受入れテスト"], answer:1, explain:"ホワイトボックステストは内部のロジック・経路に着目。入出力に着目するのはブラックボックステスト。" },
+    { id:"mng-04", q:"テスト工程の一般的な順序として正しいものは？", choices:["結合→単体→システム→運用","単体→結合→システム→運用","システム→単体→結合→運用","運用→単体→結合→システム"], answer:1, explain:"小さい単位から順に、単体→結合→システム→運用(受入れ)テストの順で行う。" },
+    { id:"mng-05", q:"設計書やソースコードを関係者で検証し欠陥を早期に発見する活動は？", choices:["レビュー","リリース","デプロイ","マイグレーション"], answer:0, explain:"レビューは成果物を人が確認し、早い段階で欠陥を発見・修正する活動。" },
+    { id:"mng-06", q:"利用者から見た画面や操作など外部仕様を決める設計工程は？", choices:["外部設計","内部設計","詳細設計","物理設計"], answer:0, explain:"外部設計は利用者視点の機能・画面を設計。内部設計は内部構造を設計する。" }
+  ]},
+  { id:"mng-ch2", title:"プロジェクトマネジメント", sections:[
+    { heading:"プロジェクトの管理", body:"・プロジェクトは有期で独自の成果を生む活動。PMBOKが知識体系。\n・スコープ(範囲)・スケジュール・コスト・品質・資源・リスクなどを管理する。" },
+    { heading:"WBSと日程管理", body:"・WBSは作業を階層的に分解した図。作業の漏れを防ぐ。\n・アローダイアグラム(PERT図)で作業の順序と所要日数を表し、最長経路のクリティカルパスが全体の所要期間を決める。" }
+  ], questions:[
+    { id:"mng-07", q:"プロジェクトの作業を階層的に細分化して整理した図を何というか？", choices:["WBS","ガントチャート","アローダイアグラム","特性要因図"], answer:0, explain:"WBS(作業分解構成図)は作業を階層的に分解し、抜け漏れを防ぐ。" },
+    { id:"mng-08", q:"アローダイアグラムで全体の所要期間を決める最長の経路を何というか？", choices:["クリティカルパス","マイルストーン","ボトルネック","バッファ"], answer:0, explain:"クリティカルパスは最長経路で、ここが遅れると全体が遅れる。" },
+    { id:"mng-09", q:"プロジェクトマネジメントの知識体系を示すものはどれか？", choices:["ITIL","PMBOK","COBIT","ISMS"], answer:1, explain:"PMBOKはプロジェクトマネジメントの知識体系。ITILはサービス管理のフレームワーク。" },
+    { id:"mng-10", q:"プロジェクトの定義として最も適切なものは？", choices:["継続的に繰り返す定常業務","有期で独自の成果物を生み出す活動","日々の保守作業","無期限のルーチンワーク"], answer:1, explain:"プロジェクトは開始と終了があり、独自の成果を生む有期の活動。" },
+    { id:"mng-11", q:"プロジェクトのスコープ管理が扱う対象として適切なものは？", choices:["作業や成果物の範囲","従業員の給与","会社の株価","製品の広告費"], answer:0, explain:"スコープ管理は成果物と作業の範囲を定義・管理する。範囲の膨張(スコープクリープ)に注意。" },
+    { id:"mng-12", q:"作業の予定と実績を横棒で時系列に表す図はどれか？", choices:["ガントチャート","パレート図","散布図","レーダチャート"], answer:0, explain:"ガントチャートは作業を横棒で時系列表示し、進捗管理に用いる。" }
+  ]},
+  { id:"mng-ch3", title:"サービスマネジメント", sections:[
+    { heading:"ITサービス管理", body:"・ITILはITサービス管理のベストプラクティス集。\n・SLA(サービスレベル合意書)は提供するサービス水準を合意した文書。SLMでその達成を管理する。" },
+    { heading:"運用とファシリティ", body:"・サービスデスクは利用者からの問い合わせ窓口(一次対応)。インシデント管理は障害を迅速に復旧する。\n・ファシリティマネジメントは設備環境(電源・空調・UPS等)の最適管理。UPSは停電時に電力を一時供給する。" }
+  ], questions:[
+    { id:"mng-13", q:"提供するITサービスの品質水準を利用者と合意した文書は？", choices:["SLA","WBS","RFP","NDA"], answer:0, explain:"SLA(Service Level Agreement)はサービス水準を合意した文書。達成管理はSLM。" },
+    { id:"mng-14", q:"ITサービスマネジメントのベストプラクティスをまとめたものは？", choices:["PMBOK","ITIL","JIS Q 27000","ISO 9000"], answer:1, explain:"ITILはITサービス管理の代表的なフレームワーク(ベストプラクティス集)。" },
+    { id:"mng-15", q:"利用者からの問い合わせや障害連絡を受け付ける一次窓口は？", choices:["サービスデスク","データセンタ","開発チーム","監査部門"], answer:0, explain:"サービスデスクは利用者対応の単一窓口(一次対応)を担う。" },
+    { id:"mng-16", q:"停電時にコンピュータへ一時的に電力を供給する装置は？", choices:["UPS","NAS","VPN","GPU"], answer:0, explain:"UPS(無停電電源装置)は停電時に一時的に電力を供給し、安全に停止する時間を稼ぐ。" },
+    { id:"mng-17", q:"インシデント管理の主な目的として適切なものは？", choices:["障害を迅速に復旧しサービスを回復する","新機能を開発する","売上を最大化する","人事評価を行う"], answer:0, explain:"インシデント管理は発生した障害を迅速に復旧し、サービスへの影響を最小化する。" },
+    { id:"mng-18", q:"電源・空調などの設備環境を最適に維持管理する活動は？", choices:["ファシリティマネジメント","プロジェクトマネジメント","リスクマネジメント","ナレッジマネジメント"], answer:0, explain:"ファシリティマネジメントは施設・設備(電源・空調・防災等)を最適に管理する。" }
+  ]},
+  { id:"mng-ch4", title:"システム監査と内部統制", sections:[
+    { heading:"システム監査", body:"・システム監査は情報システムが適切に管理・運用されているかを独立した立場で点検・評価し助言する。\n・監査人は独立性・客観性が求められる。監査は計画→実施→報告→フォローアップ。" },
+    { heading:"内部統制とITガバナンス", body:"・内部統制は業務の適正を確保する仕組み(不正防止・法令順守など)。\n・ITガバナンスは経営がIT活用を統制し、企業価値向上へ導く取組み。職務分掌で権限を分ける。" }
+  ], questions:[
+    { id:"mng-19", q:"システム監査人に特に求められる要件として適切なものは？", choices:["被監査部門から独立していること","開発の責任者であること","最も勤続年数が長いこと","経理部門に所属すること"], answer:0, explain:"監査人には独立性・客観性が求められ、被監査部門から独立している必要がある。" },
+    { id:"mng-20", q:"業務の適正を確保するために組織内に整備する仕組みを何というか？", choices:["内部統制","外部監査","品質保証","リスク移転"], answer:0, explain:"内部統制は不正・誤りを防ぎ業務の適正を確保する社内の仕組み。" },
+    { id:"mng-21", q:"経営陣がITの活用を統制し企業価値向上へ導く取組みを何というか？", choices:["ITガバナンス","プロジェクト管理","構成管理","変更管理"], answer:0, explain:"ITガバナンスは経営がITを適切に統制・活用し、企業価値の向上を図る。" },
+    { id:"mng-22", q:"不正防止のため、1人に権限を集中させず作業を分担する考え方は？", choices:["職務分掌","職務放棄","権限委譲の停止","一元管理"], answer:0, explain:"職務分掌は担当や権限を分けて相互けん制を働かせ、不正やミスを防ぐ。" },
+    { id:"mng-23", q:"システム監査の一般的な流れとして正しいものは？", choices:["報告→計画→実施→改善","計画→実施→報告→フォローアップ","実施→計画→報告→フォローアップ","計画→報告→実施→フォローアップ"], answer:1, explain:"監査は計画→実施→報告→フォローアップ(改善確認)の流れで進める。" },
+    { id:"mng-24", q:"システム監査の結果として監査人が行うことは？", choices:["問題点の指摘と改善の助言","システムの再開発","予算の決定","従業員の解雇"], answer:0, explain:"監査人は評価に基づき問題点を指摘し、改善を助言(勧告)する。実行は被監査側が行う。" }
+  ]}
+]};
+
+DATA.categories = [DATA.technology, DATA.strategy, DATA.management];
+DATA._index = null;
+DATA.all = function(){
+  const out = [];
+  DATA.categories.forEach(function(c){
+    c.chapters.forEach(function(ch){
+      ch.questions.forEach(function(q){
+        out.push(Object.assign({ categoryKey:c.key, chapterId:ch.id }, q));
+      });
+    });
+  });
+  return out;
+};
+DATA.index = function(){
+  if(!this._index){
+    this._index = {};
+    this.all().forEach(function(q){ DATA._index[q.id] = { categoryKey:q.categoryKey, chapterId:q.chapterId }; });
+  }
+  return this._index;
+};
+DATA.byId = function(id){
+  let found = null;
+  this.all().forEach(function(q){ if(q.id===id) found = q; });
+  return found;
+};
+DATA.chapterById = function(cid){
+  let found = null;
+  this.categories.forEach(function(c){ c.chapters.forEach(function(ch){ if(ch.id===cid) found = ch; }); });
+  return found;
+};
+DATA.categoryName = function(key){
+  const m = { technology:"テクノロジ系", strategy:"ストラテジ系", management:"マネジメント系" };
+  return m[key] || key;
+};
+
+/* ============================================================
+ * Store — localStorage 永続化
+ * ============================================================ */
+const Store = {
+  KEY:"itpass_app_v1",
+  state:null,
+  _default:function(){
+    return {
+      version:1,
+      settings:{ examDate:null, dailyGoalMin:30 },
+      reading:{},
+      questions:{},
+      category:{ technology:{seen:0,correct:0}, strategy:{seen:0,correct:0}, management:{seen:0,correct:0} },
+      history:[],
+      mockScores:[],
+      streakDays:0,
+      lastStudyDate:null
+    };
+  },
+  load:function(){
+    let s;
+    try{
+      const raw = (typeof localStorage!=="undefined") ? localStorage.getItem(this.KEY) : null;
+      s = raw ? JSON.parse(raw) : this._default();
+      if(!s || s.version!==1) s = this._default();
+    }catch(e){ s = this._default(); }
+    // 欠損フィールド補完
+    const d = this._default();
+    for(const k in d){ if(s[k]===undefined) s[k] = d[k]; }
+    for(const ck in d.category){ if(!s.category[ck]) s.category[ck] = {seen:0,correct:0}; }
+    this.state = s;
+    return s;
+  },
+  save:function(){
+    if(typeof localStorage!=="undefined") localStorage.setItem(this.KEY, JSON.stringify(this.state));
+  },
+  reset:function(){
+    this.state = this._default();
+    this.save();
+    return this.state;
+  },
+  export:function(){
+    return JSON.stringify(this.state, null, 2);
+  }
+};
+
+/* ============================================================
+ * Scheduler — 弱点追い込みロジック
+ * ============================================================ */
+const Scheduler = {
+  INTERVALS:[1,3,7,14],
+  _pad:function(n){ return (n<10?"0":"") + n; },
+  _fmt:function(d){ return d.getFullYear() + "-" + this._pad(d.getMonth()+1) + "-" + this._pad(d.getDate()); },
+  _addDays:function(iso, n){
+    const p = iso.split("-");
+    const d = new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10));
+    d.setDate(d.getDate() + n);
+    return this._fmt(d);
+  },
+  today:function(){ return this._fmt(new Date()); },
+  getStat:function(id){
+    return Store.state.questions[id] || { seen:0, correct:0, wrong:0, streak:0, mastered:false, nextDue:null };
+  },
+  recordAnswer:function(id, isCorrect, categoryKey, todayIso){
+    todayIso = todayIso || this.today();
+    const s = Store.state.questions[id] || { seen:0, correct:0, wrong:0, streak:0, mastered:false, nextDue:null };
+    s.seen++;
+    const cat = Store.state.category[categoryKey] || { seen:0, correct:0 };
+    cat.seen++;
+    if(isCorrect){
+      s.correct++; s.streak++; cat.correct++;
+      if(s.streak >= 2){
+        s.mastered = true; s.nextDue = null;
+      }else{
+        s.mastered = false;
+        s.nextDue = this._addDays(todayIso, this.INTERVALS[0]);
+      }
+    }else{
+      s.wrong++; s.streak = 0; s.mastered = false;
+      s.nextDue = todayIso; // 誤答は当日から弱点特訓に出す。正解するまで逃がさない
+    }
+    Store.state.questions[id] = s;
+    Store.state.category[categoryKey] = cat;
+    return s;
+  },
+  weaknessCount:function(){
+    let n = 0;
+    const q = Store.state.questions;
+    for(const id in q){ if(q[id].seen>0 && !q[id].mastered) n++; }
+    return n;
+  },
+  dueWeakQuestions:function(todayIso){
+    todayIso = todayIso || this.today();
+    const q = Store.state.questions;
+    const ids = [];
+    for(const id in q){
+      const s = q[id];
+      if(s.seen>0 && !s.mastered && s.nextDue && s.nextDue <= todayIso) ids.push(id);
+    }
+    const weak = this.weakestCategory();
+    const idx = DATA.index();
+    ids.sort(function(a,b){
+      const wa = (idx[a] && idx[a].categoryKey===weak) ? 0 : 1;
+      const wb = (idx[b] && idx[b].categoryKey===weak) ? 0 : 1;
+      if(wa!==wb) return wa-wb;
+      return (q[b].wrong||0) - (q[a].wrong||0);
+    });
+    return ids;
+  },
+  allWeakQuestions:function(){
+    const q = Store.state.questions;
+    const ids = [];
+    for(const id in q){ if(q[id].seen>0 && !q[id].mastered) ids.push(id); }
+    return ids;
+  },
+  categoryRate:function(key){
+    const c = Store.state.category[key];
+    return (c && c.seen) ? c.correct / c.seen : 0;
+  },
+  weakestCategory:function(){
+    let best = null, br = 2;
+    ["technology","strategy","management"].forEach(function(k){
+      const c = Store.state.category[k];
+      if(c && c.seen){
+        const r = c.correct / c.seen;
+        if(r < br){ br = r; best = k; }
+      }
+    });
+    return best;
+  },
+  hasStarted:function(){
+    if(Object.keys(Store.state.reading).length>0) return true;
+    const q = Store.state.questions;
+    for(const id in q){ if(q[id].seen>0) return true; }
+    return false;
+  },
+  readCount:function(){ return Object.keys(Store.state.reading).filter(function(k){ return Store.state.reading[k].done; }).length; },
+  totalChapters:function(){ let n=0; DATA.categories.forEach(function(c){ n += c.chapters.length; }); return n; }
+};
+
+/* ============================================================
+ * Coach — 声かけ
+ * ============================================================ */
+const Coach = {
+  message:function(){
+    const wc = Scheduler.weaknessCount();
+    const weak = Scheduler.weakestCategory();
+    let msg;
+    if(!Scheduler.hasStarted()){
+      msg = "まずは第1章から。ゼロで大丈夫、今日は15分だけ始めよう。";
+    }else if(wc >= 8){
+      msg = "弱点が" + wc + "問たまってる。今日はまずここを潰す。逃がさない。";
+    }else if(wc > 0){
+      msg = "弱点が残り" + wc + "問。今日中に減らそう。できるまで付き合う。";
+    }else{
+      msg = "弱点ゼロ、いいペース。新しい章を1つ前に進めよう。";
+    }
+    if(weak && wc>0){
+      msg += " " + DATA.categoryName(weak).replace("系","") + "系が弱め、今日は厚めに。";
+    }
+    if(!Store.state.settings.examDate){
+      msg += " 受験日を決めると逆算できる（設定はいつでもOK）。";
+    }
+    return msg;
+  }
+};
+
+/* ============================================================
+ * Quiz — 出題セットの共通処理（quiz / weakness で共有）
+ * ============================================================ */
+const Quiz = {
+  _bumpHistory:function(isCorrect){
+    const t = Scheduler.today();
+    let h = Store.state.history.find(function(x){ return x.date===t; });
+    if(!h){ h = { date:t, studiedMin:0, answered:0, correct:0 }; Store.state.history.push(h); }
+    h.answered++;
+    if(isCorrect) h.correct++;
+    // streak days
+    if(Store.state.lastStudyDate !== t){
+      const y = Scheduler._addDays(t, -1);
+      Store.state.streakDays = (Store.state.lastStudyDate === y) ? (Store.state.streakDays||0)+1 : 1;
+      Store.state.lastStudyDate = t;
+    }
+  },
+  // questionIds: 出題する問題ID配列 / mount: 描画先 / opts:{title, onDone}
+  runSet:function(questionIds, mount, opts){
+    opts = opts || {};
+    const items = questionIds.map(function(id){ return DATA.byId(id); }).filter(Boolean);
+    if(items.length===0){
+      mount.innerHTML = '<div class="card center"><h2>' + (opts.emptyTitle||"出題できる問題がありません") + '</h2>'
+        + '<p class="muted">' + (opts.emptyMsg||"") + '</p></div>';
+      return;
+    }
+    let i = 0, correctCount = 0;
+    const self = this;
+    function renderOne(){
+      const q = items[i];
+      const idx = DATA.index()[q.id];
+      const catName = idx ? DATA.categoryName(idx.categoryKey) : "";
+      let html = '<div class="card">';
+      html += '<div class="progress-line"><i style="width:' + Math.round(i/items.length*100) + '%"></i></div>';
+      html += '<div class="muted" style="font-size:12px;margin-bottom:6px">' + (opts.title||"演習") + ' ・ ' + (i+1) + ' / ' + items.length + ' ・ <span class="pill">' + catName + '</span></div>';
+      html += '<div class="q-stem">' + esc(q.q) + '</div>';
+      html += '<div id="choices">';
+      q.choices.forEach(function(c, ci){
+        html += '<button class="choice" data-ci="' + ci + '">' + esc(c) + '</button>';
+      });
+      html += '</div>';
+      html += '<div id="feedback"></div>';
+      html += '</div>';
+      mount.innerHTML = html;
+      const btns = mount.querySelectorAll(".choice");
+      btns.forEach(function(b){
+        b.addEventListener("click", function(){ answer(parseInt(b.getAttribute("data-ci"),10)); });
+      });
+    }
+    function answer(ci){
+      const q = items[i];
+      const isCorrect = (ci === q.answer);
+      if(isCorrect) correctCount++;
+      const idx = DATA.index()[q.id];
+      Scheduler.recordAnswer(q.id, isCorrect, idx.categoryKey, Scheduler.today());
+      self._bumpHistory(isCorrect);
+      Store.save();
+      const btns = mount.querySelectorAll(".choice");
+      btns.forEach(function(b){
+        const bci = parseInt(b.getAttribute("data-ci"),10);
+        b.disabled = true;
+        if(bci === q.answer) b.classList.add("correct");
+        if(bci === ci && !isCorrect) b.classList.add("wrong");
+      });
+      const fb = mount.querySelector("#feedback");
+      fb.innerHTML = '<div class="explain"><span class="verdict" style="color:' + (isCorrect?"var(--good)":"var(--bad)") + '">'
+        + (isCorrect ? "○ 正解" : "× 不正解") + '</span>' + esc(q.explain) + '</div>'
+        + '<button class="btn" id="nextBtn">' + (i+1<items.length ? "次へ ▶" : "結果を見る") + '</button>';
+      mount.querySelector("#nextBtn").addEventListener("click", next);
+    }
+    function next(){
+      i++;
+      if(i < items.length){ renderOne(); }
+      else { showResult(); }
+    }
+    function showResult(){
+      const rate = Math.round(correctCount/items.length*100);
+      let html = '<div class="card center">';
+      html += '<h2>' + (opts.title||"演習") + ' 完了</h2>';
+      html += '<div class="result-num">' + correctCount + ' / ' + items.length + '</div>';
+      html += '<p class="muted">正答率 ' + rate + '%</p>';
+      html += '<div class="explain" style="text-align:left">' + esc(Coach.message()) + '</div>';
+      html += '<div class="row" style="justify-content:center">';
+      html += '<button class="btn sub" onclick="Router.go(\'home\')">ホームへ</button>';
+      const wc = Scheduler.weaknessCount();
+      if(wc>0) html += '<button class="btn" onclick="Router.go(\'weakness\')">弱点特訓へ（残' + wc + '）</button>';
+      html += '</div></div>';
+      mount.innerHTML = html;
+      if(opts.onDone) opts.onDone(correctCount, items.length);
+    }
+    renderOne();
+  }
+};
+
+/* ============================================================
+ * Views
+ * ============================================================ */
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+function shuffle(arr){ const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+const Views = {};
+
+Views.home = { render:function(mount){
+  const readN = Scheduler.readCount(), totN = Scheduler.totalChapters();
+  const p = totN ? Math.round(readN/totN*100) : 0;
+  const wc = Scheduler.weaknessCount();
+  const examDate = Store.state.settings.examDate;
+  let examLine = "";
+  if(examDate){
+    const days = Math.ceil((new Date(examDate+"T00:00:00") - new Date(Scheduler.today()+"T00:00:00"))/86400000);
+    examLine = '<span class="pill ' + (days<0?"warn":"") + '">受験日まで ' + (days>=0?days+"日":"経過") + '</span>';
+  }
+  let html = '<div class="card">';
+  html += '<div class="explain" style="margin-top:0">' + esc(Coach.message()) + '</div>';
+  html += '<div class="ring-wrap">';
+  html += '<div class="ring" style="--p:' + p + '"><span>' + p + '%</span></div>';
+  html += '<div><div style="font-weight:700">教科書の読了 ' + readN + ' / ' + totN + ' 章</div>';
+  html += '<div class="muted" style="font-size:13px">連続学習 ' + (Store.state.streakDays||0) + ' 日 ・ 弱点 ' + wc + ' 問 ' + examLine + '</div></div>';
+  html += '</div></div>';
+
+  // 分野別正答率
+  html += '<div class="card"><h2>分野別の手ごたえ</h2>';
+  html += '<p class="muted" style="font-size:12px;margin-top:-6px">合格の目安ライン（各分野30%＝300点相当）に黄色の線</p>';
+  DATA.categories.forEach(function(c){
+    const rate = Math.round(Scheduler.categoryRate(c.key)*100);
+    const cs = Store.state.category[c.key];
+    html += '<div class="cat"><div class="lbl"><span>' + c.name + '</span><span class="muted">' + rate + '%（' + cs.correct + '/' + cs.seen + '）</span></div>';
+    html += '<div class="bar"><i style="width:' + rate + '%"></i><span class="line" style="left:30%"></span></div></div>';
+  });
+  html += '</div>';
+
+  // CTA
+  html += '<div class="card center"><h2>今日の30分</h2>';
+  let ctaLabel, ctaAction;
+  if(wc>0){ ctaLabel = "弱点特訓を始める ▶（残" + wc + "問）"; ctaAction = "weakness"; }
+  else {
+    const firstUnread = firstUnreadChapter();
+    if(firstUnread){ ctaLabel = "教科書を読む ▶（" + firstUnread.title + "）"; ctaAction = "textbook"; }
+    else { ctaLabel = "総合演習を始める ▶"; ctaAction = "quiz"; }
+  }
+  html += '<button class="btn big" onclick="Router.go(\'' + ctaAction + '\')">' + esc(ctaLabel) + '</button>';
+  html += '<div class="spacer"></div><p class="muted" style="font-size:12px">目安 1日 ' + Store.state.settings.dailyGoalMin + ' 分。まずは開くことが勝ち。</p>';
+  html += '</div>';
+
+  mount.innerHTML = html;
+}};
+
+function firstUnreadChapter(){
+  let found = null;
+  DATA.categories.forEach(function(c){ c.chapters.forEach(function(ch){
+    if(!found && !(Store.state.reading[ch.id] && Store.state.reading[ch.id].done)) found = ch;
+  }); });
+  return found;
+}
+
+Views.textbook = { render:function(mount, params){
+  let html = '<div class="card"><h2>教科書（要点ノート）</h2><p class="muted" style="font-size:13px;margin-top:-6px">章を開いて読む → 読了にすると章末クイズが解放される。</p></div>';
+  DATA.categories.forEach(function(c){
+    html += '<div class="card"><h2>' + c.name + '</h2>';
+    c.chapters.forEach(function(ch){
+      const done = Store.state.reading[ch.id] && Store.state.reading[ch.id].done;
+      html += '<div class="chapter" id="ch-' + ch.id + '">';
+      html += '<div class="head" data-ch="' + ch.id + '"><span class="t">' + esc(ch.title) + '</span>'
+        + '<span class="pill ' + (done?"done":"") + '" style="margin-left:auto">' + (done?"読了":"未読") + '</span>'
+        + '<span class="muted" style="font-size:12px">' + ch.questions.length + '問</span></div>';
+      html += '<div class="body">';
+      ch.sections.forEach(function(s){
+        html += '<div class="section"><h4>' + esc(s.heading) + '</h4><p>' + esc(s.body) + '</p></div>';
+      });
+      html += '<div class="row" style="margin-top:14px">';
+      html += '<button class="btn sub" data-read="' + ch.id + '">' + (done?"読了済み ✓":"読了にする") + '</button>';
+      html += '<button class="btn" data-quiz="' + ch.id + '">章末クイズを解く ▶</button>';
+      html += '</div></div></div>';
+    });
+    html += '</div>';
+  });
+  mount.innerHTML = html;
+
+  mount.querySelectorAll(".chapter > .head").forEach(function(h){
+    h.addEventListener("click", function(){ document.getElementById("ch-" + h.getAttribute("data-ch")).classList.toggle("open"); });
+  });
+  mount.querySelectorAll("[data-read]").forEach(function(b){
+    b.addEventListener("click", function(e){
+      e.stopPropagation();
+      const cid = b.getAttribute("data-read");
+      Store.state.reading[cid] = { done:true, doneAt:Scheduler.today() };
+      Store.save();
+      Router.go("textbook", { chapter:cid }); // 読了後もその章を開いたままにする
+    });
+  });
+  mount.querySelectorAll("[data-quiz]").forEach(function(b){
+    b.addEventListener("click", function(e){ e.stopPropagation(); Router.go("quiz", { chapter:b.getAttribute("data-quiz") }); });
+  });
+
+  // params.open で特定章を開く
+  if(params && params.chapter){
+    const el = document.getElementById("ch-" + params.chapter);
+    if(el){ el.classList.add("open"); el.scrollIntoView({behavior:"smooth", block:"center"}); }
+  }
+}};
+
+Views.quiz = { render:function(mount, params){
+  let ids, title;
+  if(params && params.chapter){
+    const ch = DATA.chapterById(params.chapter);
+    if(!ch){ mount.innerHTML = '<div class="card">章が見つかりません</div>'; return; }
+    ids = ch.questions.map(function(q){ return q.id; });
+    title = ch.title + " 章末クイズ";
+  }else{
+    const all = DATA.all().map(function(q){ return q.id; });
+    ids = shuffle(all).slice(0, 10);
+    title = "総合演習（ランダム10問）";
+  }
+  Quiz.runSet(ids, mount, { title:title });
+}};
+
+Views.weakness = { render:function(mount){
+  const today = Scheduler.today();
+  let ids = Scheduler.dueWeakQuestions(today);
+  const total = Scheduler.weaknessCount();
+  if(ids.length===0){
+    // 期限到来はないが弱点自体はあるか？
+    const all = Scheduler.allWeakQuestions();
+    let msg;
+    if(total===0){
+      msg = "今のところ弱点はゼロ。演習で間違えた問題がここに集まって、連続2回正解するまで追い込む。";
+    }else{
+      msg = "今日ぶんの追い込みは完了。残り" + total + "問はまた出題日が来たら再登場する。よくやった。";
+    }
+    mount.innerHTML = '<div class="card center"><h2>弱点特訓</h2><p class="muted">' + esc(msg) + '</p>'
+      + '<button class="btn sub" onclick="Router.go(\'home\')">ホームへ</button></div>';
+    return;
+  }
+  const header = '弱点特訓（残り ' + total + ' 問 / 今日 ' + ids.length + ' 問）';
+  Quiz.runSet(ids, mount, {
+    title: header,
+    onDone: function(){ /* 完了時はrunSet内で弱点数を再表示 */ }
+  });
+}};
+
+Views.records = { render:function(mount){
+  let html = '<div class="card"><h2>記録</h2>';
+  // 分野別
+  html += '<h3>分野別 正答率</h3>';
+  DATA.categories.forEach(function(c){
+    const rate = Math.round(Scheduler.categoryRate(c.key)*100);
+    const cs = Store.state.category[c.key];
+    html += '<div class="cat"><div class="lbl"><span>' + c.name + '</span><span class="muted">' + rate + '%（' + cs.correct + '/' + cs.seen + '）</span></div>';
+    html += '<div class="bar"><i style="width:' + rate + '%"></i><span class="line" style="left:30%"></span></div></div>';
+  });
+  html += '</div>';
+
+  // 学習履歴
+  html += '<div class="card"><h3>学習履歴（直近）</h3>';
+  const hist = Store.state.history.slice().reverse().slice(0, 14);
+  if(hist.length===0){ html += '<p class="muted">まだ記録なし。演習すると日別に残る。</p>'; }
+  else{
+    html += '<table class="hist"><tr><th>日付</th><th>解答数</th><th>正答</th><th>正答率</th></tr>';
+    hist.forEach(function(h){
+      const r = h.answered ? Math.round(h.correct/h.answered*100) : 0;
+      html += '<tr><td>' + h.date + '</td><td>' + h.answered + '</td><td>' + h.correct + '</td><td>' + r + '%</td></tr>';
+    });
+    html += '</table>';
+  }
+  html += '</div>';
+
+  // 模試スコア
+  html += '<div class="card"><h3>模試スコアの記録</h3>';
+  html += '<p class="muted" style="font-size:12px;margin-top:-4px">合格の目安：総合600点以上、かつ3分野それぞれ300点以上（各1000点満点）</p>';
+  html += '<div class="row">';
+  html += '<label class="field"><span>日付</span><input type="date" id="ms-date" value="' + Scheduler.today() + '"></label>';
+  html += '<label class="field"><span>総合</span><input type="number" id="ms-total" min="0" max="1000" placeholder="0-1000"></label>';
+  html += '</div><div class="row">';
+  html += '<label class="field"><span>テクノロジ</span><input type="number" id="ms-tech" min="0" max="1000"></label>';
+  html += '<label class="field"><span>ストラテジ</span><input type="number" id="ms-strat" min="0" max="1000"></label>';
+  html += '<label class="field"><span>マネジメント</span><input type="number" id="ms-mng" min="0" max="1000"></label>';
+  html += '</div>';
+  html += '<button class="btn" id="ms-add">記録する</button>';
+  html += '<div id="ms-list" style="margin-top:14px"></div>';
+  html += '</div>';
+
+  mount.innerHTML = html;
+
+  function renderMsList(){
+    const list = mount.querySelector("#ms-list");
+    const ms = Store.state.mockScores.slice().reverse();
+    if(ms.length===0){ list.innerHTML = '<p class="muted">まだ模試の記録なし。</p>'; return; }
+    let h = '<table class="hist"><tr><th>日付</th><th>総合</th><th>テク</th><th>スト</th><th>マネ</th><th>判定</th></tr>';
+    ms.forEach(function(m){
+      const pass = (m.total>=600 && m.technology>=300 && m.strategy>=300 && m.management>=300);
+      h += '<tr><td>' + m.date + '</td><td>' + m.total + '</td><td>' + m.technology + '</td><td>' + m.strategy + '</td><td>' + m.management
+        + '</td><td><span class="pill ' + (pass?"done":"warn") + '">' + (pass?"合格ライン":"あと一歩") + '</span></td></tr>';
+    });
+    h += '</table>';
+    list.innerHTML = h;
+  }
+  renderMsList();
+
+  mount.querySelector("#ms-add").addEventListener("click", function(){
+    const g = function(id){ const v = parseInt(mount.querySelector(id).value,10); return isNaN(v)?0:v; };
+    const rec = {
+      date: mount.querySelector("#ms-date").value || Scheduler.today(),
+      total: g("#ms-total"), technology: g("#ms-tech"), strategy: g("#ms-strat"), management: g("#ms-mng")
+    };
+    Store.state.mockScores.push(rec);
+    Store.save();
+    renderMsList();
+  });
+}};
+
+Views.settings = { render:function(mount){
+  const st = Store.state.settings;
+  let html = '<div class="card"><h2>設定</h2>';
+  html += '<label class="field"><span>目標受験日（任意・後からでOK）</span><input type="date" id="set-exam" value="' + (st.examDate||"") + '"></label>';
+  html += '<label class="field"><span>1日の目標学習時間（分）</span><input type="number" id="set-goal" min="5" max="600" value="' + (st.dailyGoalMin||30) + '"></label>';
+  html += '<button class="btn" id="set-save">保存する</button>';
+  html += '<div id="set-msg" class="muted" style="margin-top:10px"></div>';
+  html += '</div>';
+
+  html += '<div class="card"><h3>データ管理</h3>';
+  html += '<p class="muted" style="font-size:13px">記録はこの端末のブラウザ内に保存されている。バックアップはエクスポートで。</p>';
+  html += '<div class="row">';
+  html += '<button class="btn sub" id="set-export">バックアップをエクスポート</button>';
+  html += '<button class="btn ghost" id="set-reset" style="color:var(--bad);border-color:var(--bad)">全データをリセット</button>';
+  html += '</div></div>';
+
+  html += '<div class="card"><h3>この試験について</h3>';
+  html += '<p class="muted" style="font-size:13px">ITパスポート試験（IPA・国家試験）／CBT方式・随時受験可／100問120分。合格は総合600点以上かつ3分野各300点以上（各1000点満点）。iパスは過去問の類似出題が多く、演習量が点数に直結する。</p></div>';
+
+  mount.innerHTML = html;
+
+  mount.querySelector("#set-save").addEventListener("click", function(){
+    const ex = mount.querySelector("#set-exam").value;
+    let goal = parseInt(mount.querySelector("#set-goal").value,10);
+    if(isNaN(goal)||goal<5) goal = 30;
+    Store.state.settings.examDate = ex || null;
+    Store.state.settings.dailyGoalMin = goal;
+    Store.save();
+    mount.querySelector("#set-msg").textContent = "保存した ✓";
+  });
+  mount.querySelector("#set-export").addEventListener("click", function(){
+    const blob = new Blob([Store.export()], { type:"application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "itpass-backup.json"; a.click();
+    URL.revokeObjectURL(url);
+  });
+  mount.querySelector("#set-reset").addEventListener("click", function(){
+    if(confirm("本当に全データをリセットする？進捗・弱点・記録がすべて消えます。")){
+      Store.reset();
+      Router.go("home");
+    }
+  });
+}};
+
+/* ============================================================
+ * Router
+ * ============================================================ */
+const Router = {
+  routes:["home","textbook","quiz","weakness","records","settings"],
+  labels:{ home:"ホーム", textbook:"教科書", quiz:"演習", weakness:"弱点特訓", records:"記録", settings:"設定" },
+  current:function(){
+    const h = location.hash.replace(/^#\//,"");
+    const name = (h.split("?")[0]) || "home";
+    return this.routes.indexOf(name)>=0 ? name : "home";
+  },
+  params:function(){
+    const h = location.hash; const qi = h.indexOf("?"); const p = {};
+    if(qi>=0){ new URLSearchParams(h.slice(qi+1)).forEach(function(v,k){ p[k]=v; }); }
+    return p;
+  },
+  go:function(name, params){
+    let hash = "#/" + name;
+    if(params){ const u = new URLSearchParams(params).toString(); if(u) hash += "?" + u; }
+    if(location.hash === hash) this.render(); else location.hash = hash;
+  },
+  render:function(){
+    const name = this.current();
+    const mount = document.getElementById("view");
+    Views[name].render(mount, this.params());
+    // nav active
+    const tabs = document.getElementById("tabs");
+    tabs.querySelectorAll("button").forEach(function(b){
+      if(b.getAttribute("data-r")===name) b.setAttribute("aria-current","page");
+      else b.removeAttribute("aria-current");
+    });
+    window.scrollTo(0,0);
+  }
+};
+
+// インラインの onclick から参照できるよう window に公開
+if(typeof window !== "undefined"){ window.Router = Router; window.Store = Store; window.Scheduler = Scheduler; }
+
+function buildNav(){
+  const tabs = document.getElementById("tabs");
+  let html = "";
+  Router.routes.forEach(function(r){
+    html += '<button data-r="' + r + '">' + Router.labels[r] + '</button>';
+  });
+  tabs.innerHTML = html;
+  tabs.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click", function(){ Router.go(b.getAttribute("data-r")); });
+  });
+}
+
+/* ============================================================
+ * インライン検証（コンソールで実行）
+ * ============================================================ */
+window.__test_store = function(){
+  const snap = localStorage.getItem(Store.KEY);
+  Store.reset();
+  console.assert(Store.state.version===1, "version=1");
+  console.assert(Store.state.settings.dailyGoalMin===30, "goal=30");
+  Store.state.settings.examDate = "2026-10-01"; Store.save();
+  Store.load();
+  console.assert(Store.state.settings.examDate==="2026-10-01", "examDate 保持");
+  let ok=true; try{ JSON.parse(Store.export()); }catch(e){ ok=false; }
+  console.assert(ok, "export はJSON");
+  Store.reset();
+  if(snap!==null) localStorage.setItem(Store.KEY, snap);
+  Store.load();
+  console.log("store ok");
+};
+window.__test_scheduler = function(){
+  const snap = localStorage.getItem(Store.KEY);
+  Store.reset();
+  Scheduler.recordAnswer("tech-01", false, "technology", "2026-07-22");
+  console.assert(Scheduler.getStat("tech-01").nextDue==="2026-07-22", "誤答→当日(追い込み)");
+  console.assert(Scheduler.getStat("tech-01").mastered===false, "誤答→未克服");
+  Scheduler.recordAnswer("tech-01", true, "technology", "2026-07-22");
+  Scheduler.recordAnswer("tech-01", true, "technology", "2026-07-22");
+  console.assert(Scheduler.getStat("tech-01").mastered===true, "連続2正解→克服");
+  console.assert(Scheduler.getStat("tech-01").nextDue===null, "克服→nextDue null");
+  console.assert(Math.abs(Scheduler.categoryRate("technology") - 2/3) < 1e-9, "正答率 2/3");
+  console.assert(Scheduler.weaknessCount()===0, "克服後 弱点0");
+  Scheduler.recordAnswer("tech-02", false, "technology", "2026-07-22");
+  const due = Scheduler.dueWeakQuestions("2026-07-24");
+  console.assert(due.indexOf("tech-02")>=0, "期限到来の弱点が出る");
+  Store.reset();
+  if(snap!==null) localStorage.setItem(Store.KEY, snap);
+  Store.load();
+  console.log("scheduler ok");
+};
+
+/* ============================================================
+ * boot
+ * ============================================================ */
+function boot(){
+  Store.load();
+  buildNav();
+  window.addEventListener("hashchange", function(){ Router.render(); });
+  if(!location.hash) location.hash = "#/home";
+  else Router.render();
+}
+if(typeof document !== "undefined"){
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+}
+</script>
+<script>
+/* PWA: Service Worker 登録（http(s) のときだけ。file:// では何もしない） */
+if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(e){ console.log("SW登録失敗", e); });
+  });
+}
+</script>
+</body>
+</html>
