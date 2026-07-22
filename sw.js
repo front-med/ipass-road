@@ -2,7 +2,7 @@
  * 初回読み込み後はオフラインで動作。更新時は CACHE の版数を上げる。
  * 方式: stale-while-revalidate（キャッシュを即返し、裏で最新に更新）
  */
-const CACHE = "ipass-road-v1";
+const CACHE = "ipass-road-v2";
 const ASSETS = [
   "./",
   "./index.html",
